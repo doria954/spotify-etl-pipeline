@@ -1,0 +1,109 @@
+version: 2
+
+models:
+  - name: stg_playlists
+    description: Modèle de staging construit depuis silver.playlists.
+
+  - name: stg_tracks
+    description: >-
+      Modèle de staging construit depuis silver.tracks. Conserve les données
+      source et ajoute trois représentations de la durée du morceau.
+    columns:
+      - name: duration_ms
+        description: Durée d'origine en millisecondes, issue de silver.tracks.
+      - name: duration_s
+        description: Durée en secondes (duration_ms / 1000).
+      - name: duration_min
+        description: Durée en minutes décimales (duration_ms / 60000).
+      - name: duration_repr
+        description: Durée formatée HH:MM:SS, calculée à partir de duration_ms.
+
+  - name: beyonce_tracks
+    description: >-
+      Données métier des morceaux présents dans les playlists où le nom
+      d'artiste contient Beyoncé. Source de colonnes : stg_tracks.
+    columns:
+      - name: track_uri
+        description: Identifiant Spotify du morceau.
+      - name: track_name
+        description: Titre du morceau.
+      - name: artist_name
+        description: Nom d'artiste tel que fourni par la source.
+      - name: artist_uri
+        description: Identifiant Spotify de l'artiste.
+      - name: album_name
+        description: Nom de l'album.
+      - name: album_uri
+        description: Identifiant Spotify de l'album.
+      - name: duration_ms
+        description: Durée en millisecondes.
+      - name: duration_s
+        description: Durée en secondes décimales.
+      - name: duration_min
+        description: Durée en minutes décimales.
+      - name: duration_repr
+        description: Durée lisible au format HH:MM:SS.
+      - name: playlist_id
+        description: Identifiant de la playlist contenant le morceau.
+      - name: position
+        description: Position du morceau dans la playlist.
+
+  - name: drake_tracks
+    description: >-
+      Données métier des morceaux présents dans les playlists où le nom
+      d'artiste contient Drake. Source de colonnes : stg_tracks.
+    columns:
+      - name: track_uri
+        description: Identifiant Spotify du morceau.
+      - name: track_name
+        description: Titre du morceau.
+      - name: artist_name
+        description: Nom d'artiste tel que fourni par la source.
+      - name: artist_uri
+        description: Identifiant Spotify de l'artiste.
+      - name: album_name
+        description: Nom de l'album.
+      - name: album_uri
+        description: Identifiant Spotify de l'album.
+      - name: duration_ms
+        description: Durée en millisecondes.
+      - name: duration_s
+        description: Durée en secondes décimales.
+      - name: duration_min
+        description: Durée en minutes décimales.
+      - name: duration_repr
+        description: Durée lisible au format HH:MM:SS.
+      - name: playlist_id
+        description: Identifiant de la playlist contenant le morceau.
+      - name: position
+        description: Position du morceau dans la playlist.
+
+  - name: int_love_playlists
+    description: >-
+      Extraction de toutes les playlists Spotify dont le nom contient le mot-clé Love, sans distinction entre majuscules et minuscules.
+    columns:
+      - name: playlist_id
+        description: Identifiant de la playlist.
+      - name: playlist_name
+        description: Nom de la playlist.
+      - name: num_tracks
+        description: Nombre de morceaux dans la playlist.
+      - name: num_albums
+        description: Nombre d'albums dans la playlist.
+      - name: num_followers
+        description: Nombre d'abonnés à la playlist.
+      - name: modified_at
+        description: Horodatage de dernière modification.
+
+  - name: top_20_love_tracks
+    description: >-
+      TOP 20 des morceaux qui apparaissent le plus fréquemment dans les playlists contenant le mot-clé Love, classés par nombre d'apparitions décroissant.
+    columns:
+      - name: track_uri
+        description: Identifiant Spotify du morceau.
+      - name: track_name
+        description: Titre du morceau.
+      - name: artist_name
+        description: Nom d'artiste.
+      - name: nombre_apparitions
+        description: Nombre de playlists « love » contenant le morceau.

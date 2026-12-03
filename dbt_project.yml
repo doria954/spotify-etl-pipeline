@@ -1,0 +1,9 @@
+name: 'project_spotify'
+version: '1.0.0'
+profile: 'spotify_tp'
+
+model-paths: ["src/models"]
+
+models:
+  project_spotify:
+    +materialized: view
