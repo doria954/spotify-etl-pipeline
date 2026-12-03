@@ -1,62 +1,66 @@
 # Spotify Playlist ETL and Analytics Prototype
 
-A course project exploring a medallion-style workflow for playlist data: JSON inputs, Parquet transformations, dbt models, DuckDB, and a Streamlit dashboard.
+A course project exploring how nested playlist JSON can be shaped into Parquet, transformed with dbt and DuckDB, and browsed in Streamlit.
 
-## Problem and goals
+## Recruiter overview
 
-The project explores how to flatten nested playlist records into analytics-ready tables and answer questions such as which tracks occur most often in playlists whose names contain “love.” It also includes artist-focused marts and basic dashboard exploration.
+### The challenge
+Playlist exports are nested JSON documents. Questions about tracks, artists, and playlists need consistent analytical tables before they can be answered and visualized.
 
-## Architecture and technologies
+### My contribution
+I explored the playlist schema, implemented a first JSON-to-Parquet conversion script, modeled staging/intermediate/mart datasets with dbt, and built a Streamlit interface for exploring available marts.
 
-```text
-Authorized playlist JSON → Bronze input → Parquet tables → dbt models → DuckDB → Streamlit
+### Skills
+Python · JSON and Parquet · data modeling · dbt · DuckDB · SQL · Streamlit
+
+### What the prototype demonstrates
+- A medallion-style flow from source JSON to analytical tables.
+- Models for playlist and track staging, playlists containing “love,” top tracks, and artist-focused marts.
+- Interactive filters and charts when compatible DuckDB marts are present.
+
+No end-to-end performance benchmark or stable row-count result is claimed. The converter handles the first JSON file only, and the conversion output paths still need to be aligned with the dbt inputs.
+
+### Dashboard preview
+No authentic screenshot asset was found in the repository or inspected project folders. No mock-up is presented as a dashboard result.
+
+## Technical overview
+
+### Architecture
+```mermaid
+flowchart LR
+  A[Authorized playlist JSON] --> B[Python schema exploration]
+  B --> C[Parquet conversion prototype]
+  C --> D[dbt staging models]
+  D --> E[dbt intermediate model]
+  E --> F[DuckDB marts]
+  F --> G[Streamlit filters and charts]
 ```
 
-- Python, pandas, PyArrow
-- Parquet with Zstandard compression
-- DuckDB and dbt-duckdb
-- Streamlit for interactive filtering and charts
+### Technologies and structure
+- Python, pandas, and PyArrow for JSON inspection and Parquet creation.
+- dbt-duckdb for SQL transformations and model organization.
+- DuckDB as the local analytics store.
+- Streamlit for filters, charts, and tables.
+- `src/json_vers_parquet.py`: current single-file conversion prototype.
+- `src/models/`: sources, staging, intermediate, and mart SQL.
+- `streamlit_app.py`: local dashboard.
+- `dbt_project.yml` and `profiles.yml`: dbt and DuckDB configuration.
 
-The dbt project defines playlist and track staging models, an intermediate love-playlist selection, and marts for top tracks and artist selections. The dashboard reads those marts from a local DuckDB database.
-
-## Repository layout
-
-- `src/json_vers_parquet.py` — schema inspection and a first-file JSON-to-Parquet prototype.
-- `src/models/` — dbt sources and staging, intermediate, and mart SQL.
-- `streamlit_app.py` — local Streamlit dashboard.
-- `dbt_project.yml`, `profiles.yml` — dbt and DuckDB configuration.
-
-## Data access and legal use
-
-No playlist JSON, Parquet, DuckDB database, or generated output is included. The local source tree contained several gigabytes of derived data; those files are intentionally excluded.
-
-The Million Playlist Dataset was made available through the official RecSys Challenge/AICrowd route for non-commercial open research. Obtain it from the official challenge page, review and accept its current access terms, and keep it local. Do not copy data into this repository or redistribute Spotify content. See [Spotify Research’s dataset announcement](https://research.atspotify.com/2020/9/the-million-playlist-dataset-remastered) and the [Spotify Developer Terms](https://developer.spotify.com/terms) before using any Spotify platform data. Access and terms may change.
-
-## Setup
-
-Use Python 3.11 or newer. From the repository root:
-
+### Setup and run
+Use Python 3.11 or newer:
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install pandas pyarrow duckdb dbt-duckdb streamlit
 ```
-
-Place only data you are authorized to use in local, ignored input/output directories. The current dbt source expects Parquet files under `silver/` named with `_playlists.parquet` and `_tracks.parquet` suffixes. The shipped prototype does not yet provide a single, verified end-to-end command to produce every expected table from a fresh dataset.
-
-Once compatible Parquet files are available:
-
+Place only data you are authorized to use in local input directories. Convert and validate Parquet, then place tables where dbt expects them: `silver/*_playlists.parquet` and `silver/*_tracks.parquet`.
 ```bash
 dbt build --project-dir . --profiles-dir .
 streamlit run streamlit_app.py
 ```
+There is no automated test suite in the current repository. The converter rereads its Parquet outputs and prints row counts/types; this is not end-to-end validation of every dbt model.
 
-## Results and limitations
+### Data access and limitations
+No playlist JSON, Parquet, DuckDB database, or generated output is included; several gigabytes of local data were excluded. The Million Playlist Dataset was made available through the official RecSys Challenge/AICrowd route for non-commercial open research. Check the [Spotify Research announcement](https://research.atspotify.com/2020/9/the-million-playlist-dataset-remastered), current challenge terms, and [Spotify Developer Terms](https://developer.spotify.com/terms) before obtaining or using Spotify data. Do not redistribute Spotify content through this code repository.
 
-No performance score is claimed because this project is a data-transformation and exploration prototype, not a model benchmark. The local source tree had populated outputs, but they are not redistributed here.
-
-`src/json_vers_parquet.py` currently inspects/converts the first JSON file only. The older `conversion_complete.py` fails Python syntax parsing in the local source snapshot and is therefore not included in this release preparation. The conversion steps and dbt input paths still need to be consolidated and validated on a clean environment. `requirements.txt` from the source did not include all packages required by the code, so the setup command lists those dependencies explicitly.
-
-## License
-
-No license is declared for the project code. Dataset access and use remain governed by their original terms; this repository does not grant rights to playlist data or Spotify content.
+The converter processes only the first JSON file and writes to `parquet/`, while dbt expects specific files under `silver/`; path/schema alignment is manual. A verified fresh-data end-to-end command is not yet available. No benchmark result or project-code license is claimed.
